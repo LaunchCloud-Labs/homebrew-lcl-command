@@ -11,6 +11,10 @@ class LclCommand < Formula
   depends_on 'node'
 
   def install
+    # We need to apply the patch before installing. Since the patch is in the homebrew tap repo,
+    # we reference it from the formula directory.
+    patch_file = Pathname.new(__FILE__).dirname.parent / 'patches' / 'lcl-command.patch'
+    system 'patch', '-p1', '-i', patch_file
     system 'npm', 'install', *std_npm_args
   end
 
