@@ -1,0 +1,65 @@
+--- original/package/src/cli.js	1985-10-26 08:15:00.000000000 +0000
++++ package/src/cli.js	2026-03-17 15:41:31.467210354 +0000
+@@ -237,33 +237,30 @@
+
+ function prompt(question, { silent = false } = {}) {
+   return new Promise((resolve) => {
+-    const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
+-    if (silent && process.stdin.isTTY) {
+-      const onData = (char) => {
+-        const text = String(char);
+-        switch (text) {
+-          case '\n':
+-          case '\r':
+-          case '\u0004':
+-            process.stdout.write('\n');
+-            break;
+-          default:
+-            process.stdout.write('*');
+-            break;
++    const rl = readline.createInterface({
++      input: process.stdin,
++      output: process.stdout
++    });
++
++    if (silent) {
++      rl.stdoutMuted = true;
++      rl._writeToOutput = function _writeToOutput(stringToWrite) {
++        if (!rl.stdoutMuted) {
++          rl.output.write(stringToWrite);
+         }
+       };
+-      process.stdin.on('data', onData);
++      process.stdout.write(question);
++      rl.question('', (answer) => {
++        process.stdout.write('\n');
++        rl.close();
++        resolve(answer);
++      });
++    } else {
+       rl.question(question, (answer) => {
+-        process.stdin.removeListener('data', onData);
+         rl.close();
+         resolve(answer);
+       });
+-      return;
+     }
+-    rl.question(question, (answer) => {
+-      rl.close();
+-      resolve(answer);
+-    });
+   });
+ }
+
+@@ -359,8 +356,9 @@
+
+   if (!session) {
+     console.log('');
+-    console.log('  \x1b[1m\x1b[36mWelcome to LCL Command\x1b[0m');
+-    console.log('  Sign in with your company email and PIN.');
++    console.log('  \x1b[1m\x1b[36m🚀 Welcome to LaunchCloud Labs Command ☁️\x1b[0m');
++    console.log('  Sign in below to access Mission Control.');
++    console.log('  (When entering your PIN, your typing will be hidden for security)');
+     console.log('');
+     session = await doLogin(flags);
+     console.log('');
